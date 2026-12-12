@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+*.bak
+*.tmp
+.env
+.env.*
+*.log
+.river-cli/
+config.json
+release/*.zip
