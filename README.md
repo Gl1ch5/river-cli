@@ -1,130 +1,53 @@
-<div align="center">
+# River CLI
 
-# ≋　R I V E R
+A Python coding agent with a minimal terminal UI, one Code Mode tool, and a single-file release. Give River a task, then review what actually changed instead of scrolling through command output.
 
-**Агент для работы с кодом прямо в терминале**
+[Install](#install) · [First run](#first-run) · [Releases](https://github.com/Gl1ch5/river-cli/releases) · [Русская документация](docs/guide.md)
 
-Один файл Python · один инструмент Code Mode · свой TUI без фреймворков
+## Install
 
-[Установка](#install)　/　[Первый запуск](#start)　/　[Справочник](docs/guide.md)　/　[Сборка](#build)
+Paste the **same command** into PowerShell on Windows or a shell on Linux or Termux. It requires Git and an internet connection:
 
-</div>
+~~~text
+git -c 'alias.r=!f() { IFS=; set -f; d=$(mktemp -d) || return; git clone -q --depth 1 -b v1.0.0 https://github.com/Gl1ch5/river-cli.git $d && (cd $d && case $(uname -s) in MINGW*|MSYS*|CYGWIN*) powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File install.ps1;; *) sh install.sh;; esac); s=$?; rm -rf -- $d; return $s; }; f' r
+~~~
 
-```text
-  ≋  R I V E R     / landing
-  studio  /  small
-  ──────────────────────────────────────────────────────
-  › Сделай страницу и проверь результат
+The command downloads the tagged release and picks the installer for your platform. If Python 3.10+ is missing, the installer tries WinGet on Windows, the system package manager on Linux, or `pkg` on Termux. Linux may ask for administrator approval to install Python. River itself has no required pip packages.
 
-  ◆ Python · 5 выраж.  ·  0.08 с  ·  exit 0
-  · + HTML  index.html
+**Already have Python?** Download [cli.py](https://raw.githubusercontent.com/Gl1ch5/river-cli/v1.0.0/release/cli.py) and run `python cli.py --demo --details` without installing anything. Use `python3` or `py -3` if that is how your system exposes Python. The [installer ZIP](https://github.com/Gl1ch5/river-cli/releases/download/v1.0.0/River-Install.zip) is also available for manual installation.
 
-  ◉ Страница создана и проверена.
-  ──────────────────────────────────────────────────────
-  › ▏
-  /help   Tab подробности   PgUp/Dn   Ctrl+C стоп
-```
+## First run
 
-Пример интерфейса. River показывает изменения файлов, а не только вывод команд. Нажми **Tab**, чтобы увидеть скрипт, логи и diff. Модель может выполнить отдельную команду или собрать несколько действий в один скрипт. В контекст возвращается компактный результат.
+Open a new terminal after installation:
+
+~~~sh
+river --demo --details
+~~~
+
+The demo needs no API key or network. It creates and checks an `index.html` in a temporary directory, then shows the resulting diff.
+
+For real work, run `river` from a project you trust. Use `/provider` to enter the base URL and key for a Chat Completions-compatible API with tool calling. Use `/models` to browse the provider’s catalog, or `/model ID` to enter an ID manually. Then describe the change you want. Press **Tab** to expand the script, output, and diff.
 
 > [!WARNING]
-> River выполняет код **с правами текущего пользователя, без песочницы и без подтверждения каждой команды**. Работай с доверенным API и проектом. Для экспериментов используй изолированную копию. Не запускай агент от администратора.
+> River runs model-generated commands with your account’s permissions, without a sandbox or per-command approval. Use a trusted project and API, never run it as an administrator, and use an isolated copy for experiments. Project context and tool results are sent to the configured provider.
 
-<a id="install"></a>
-## Установка
+## What River does
 
-Нужны **Python 3.10+** и терминал. У агента нет обязательных зависимостей pip. Если подходящего Python нет, установщик попробует штатный менеджер пакетов. Скачай [ZIP ветки main](https://github.com/Gl1ch5/river-cli/archive/refs/heads/main.zip), распакуй и открой терминал в каталоге с установщиками. Если уже установлен Git, вместо ZIP:
+| Feature | How it works |
+| --- | --- |
+| Code Mode | One tool can run a short shell command or a multi-step script. The model gets a compact result; you can inspect the complete run in the TUI. |
+| Project context | River reads `AGENTS.md` and can update its own notes block without replacing your instructions. |
+| Providers and models | Create profiles, discover models from the API, select several, or enter an ID by hand. API keys stay in the session by default; system keyring storage is optional. |
+| Sync and updates | Use `/sync` with your own WebDAV server. Keys are not synced. `/update` checks the expected SHA-256 and keeps a backup. |
+| Non-interactive use | Use `river --plain` or `river --ask "your task"`. |
 
-```sh
-git clone --depth 1 https://github.com/Gl1ch5/river-cli.git
-cd river-cli
-```
+## Build and test
 
-### Windows · PowerShell
-
-```powershell
-.\install.ps1
-river --demo --details
-```
-
-При необходимости запускается WinGet для установки Python 3.12 в профиль пользователя. Если установка не разрешена политикой PowerShell, не меняй системные настройки: используй ручной способ ниже. Установщик кладёт файлы в `%LOCALAPPDATA%\Programs\RiverCLI`, добавляет подкаталог `bin` в PATH пользователя и текущего PowerShell. Если команда ещё не видна, открой новый терминал.
-
-### Linux · Bash, sh или Zsh
-
-```sh
-sh install.sh
-"$HOME/.local/bin/river" --demo --details
-```
-
-Установщик ищет Python в PATH, затем при необходимости выбирает apt-get, dnf, yum, pacman, apk или zypper. Права администратора нужны только для системного пакета Python. Если дистрибутив предлагает версию старше 3.10, установи современный Python вручную. Не запускай весь установщик через sudo.
-
-### Android · Termux
-
-Скопируй распакованную папку в домашний каталог Termux или клонируй через Git. Для Git при необходимости выполни `pkg install git`. Из каталога проекта:
-
-```sh
-sh install.sh
-"$HOME/.local/bin/river" --demo --details
-```
-
-Для отсутствующего Python используется `pkg install -y python` без sudo. Установщик не требует запуска скрипта из общей памяти Android. Для TUI удобнее альбомная ориентация.
-
-**Linux и Termux:** команда `river` появится в новом терминале. В текущем окне можно выполнить `export PATH="$HOME/.local/bin:$PATH"`. Код устанавливается в `~/.local/share/river-cli/cli.py`, запускатель — в `~/.local/bin/river`. Для PATH добавляется отмеченный блок в `~/.profile` и `~/.bashrc`, при наличии — в `~/.bash_profile` и `~/.zshrc`. Символьные ссылки пропускаются.
-
-| Опция | Linux / Termux | PowerShell |
-|---|---|---|
-| Не менять PATH | `--no-path` | `-NoPath` |
-| Не устанавливать Python | `--no-python-install` | `-NoPythonInstall` |
-
-### Вручную, без установщика
-
-Если Python уже есть, хватит одного файла [release/cli.py](release/cli.py). Из распакованного архива:
-
-```sh
-python3 release/cli.py --demo --details
-```
-
-Windows: `py -3 release\cli.py --demo --details`. Для отдельного файла убери `release/`. Контрольная сумма находится в [release/SHA256.txt](release/SHA256.txt). Сверка файла и суммы из одного архива обнаруживает повреждение, но не заменяет проверку доверенного источника.
-
-<a id="start"></a>
-## Первый запуск
-
-**Без ключа и сети:** `river --demo --details` действительно создаёт и проверяет `index.html` во временной папке. Это демонстрация инструмента без модели; рабочий проект не меняется.
-
-**С моделью:** перейди в доверенный проект и запусти `river` или `river -C "путь к проекту"`.
-
-1. Введи `/provider`. Укажи имя профиля, базовый URL API и ключ в скрытом поле. Поддерживаются совместимые с OpenAI Chat Completions провайдеры с вызовом функций. Для локального сервера ключ можно пропустить.
-2. В `/models` ввод фильтрует список, стрелки перемещают курсор, пробел отмечает модели, Enter сохраняет выбор. Для ручного ID — `/model ID`.
-3. Напиши задачу. **Tab** раскрывает подробности, **PgUp/PgDn** листают вывод, **Esc** останавливает шаг. `/help` показывает команды.
-
-| Возможность | Где искать |
-|---|---|
-| Проектный контекст | Авточтение AGENTS.md; обновление служебного блока заметок после изменений |
-| Навыки и настройки | `/skills`, `/set`, темы tide/ember/mono |
-| Синхронизация | `/sync` по запросу через собственный WebDAV с ETag, без автоматического копирования ключей |
-| Обновление | `/update` с доверенной SHA-256 и резервной копией |
-| Простая консоль | `river --plain` или `river --ask "задача"` |
-
-Ключ по умолчанию действует только в сеансе. Для постоянного хранения подключи системный keyring; это необязательно. [Подробности, команды и ограничения →](docs/guide.md)
-
-<a id="build"></a>
-## Сборка и проверки
-
-```sh
+~~~sh
 python3 build.py
 python3 -m unittest discover -s tests -v
-```
+~~~
 
-Исходники — в `src/`. Сборка создаёт читаемый `release/cli.py`, контрольную сумму, установочный ZIP и ZIP исходников. Используется стандартная библиотека Python. В Windows вместо `python3` можно использовать `py -3`.
+The source modules live in `src/`. The build produces a standalone `release/cli.py`, its checksum, and distribution archives.
 
-| Платформа | Что проверено |
-|---|---|
-| Linux | Установка в чистый HOME, повторная установка, PATH, демо, PTY и тестовые API |
-| Windows | Статическая проверка синтаксиса PowerShell; не запускалось на Windows |
-| Termux | Проверена логика выбора pkg на имитации; не запускалось на Android |
-
-Для тестов API используется временный локальный сервер, не платный аккаунт. Установка реальных системных пакетов в тестах не производится.
-
-### Удаление
-
-На Linux и Termux удали только файлы `~/.local/bin/river` и `~/.local/share/river-cli/cli.py`. При необходимости убери блок с меткой `# River CLI | user PATH` из файлов оболочки, если путь не используется другими приложениями. На Windows удали каталог `%LOCALAPPDATA%\Programs\RiverCLI` и соответствующий путь `bin` из пользовательского PATH. Настройки в `~/.river-cli` и записи системного keyring хранятся отдельно.
+The Linux install, PATH handling, terminal UI, and mock provider flow were tested. PowerShell syntax was checked statically, and Termux package selection was simulated. The installation has not been run on a Windows machine or an Android device. Live external model providers were not part of the test suite.
